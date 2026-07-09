@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول - BEM Helper</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="images/helper.png" alt="BEM Helper" class="logo-icon">
+        BEM Helper
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">الرئيسية</a>
+        <a href="login.html" class="btn-outline">تسجيل الدخول</a>
+        <a href="subscribe.html" class="btn-primary">إنشاء حساب</a>
+      </nav>
+      <button class="mobile-toggle" id="mobileToggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="login-page">
+    <div class="login-card">
+      <h2>تسجيل الدخول</h2>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" placeholder="example@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-submit">دخول</button>
+      </form>
+      <div class="register-link">
+        ليس لديك حساب؟ <a href="subscribe.html">سجل الآن</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast toast-' + type + ' show';
+      setTimeout(() => { toast.className = 'toast'; }, 3000);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const users = JSON.parse(localStorage.getItem('bem_users') || '[]');
+      const user = users.find(u => u.email === email && u.password === password);
+
+      if (!user) {
+        showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'error');
+        return;
+      }
+
+      if (email === 'admin@bemhelper.dz' && password === 'admin2025') {
+        localStorage.setItem('bem_admin_logged', 'true');
+        showToast('تم تسجيل الدخول كمسؤول', 'success');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 1000);
+        return;
+      }
+
+      if (!user.active) {
+        showToast('حسابك في انتظار التفعيل من المسؤول', 'info');
+        return;
+      }
+
+      localStorage.setItem('bem_current_user', JSON.stringify(user));
+      showToast('مرحباً ' + user.name + '!', 'success');
+      setTimeout(() => { window.location.href = 'subjects.html'; }, 1000);
+    }
+  </script>
+</body>
+</html>

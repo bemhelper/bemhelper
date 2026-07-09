@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إنشاء حساب - BEM Helper</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="images/helper.png" alt="BEM Helper" class="logo-icon">
+        BEM Helper
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html">الرئيسية</a>
+        <a href="login.html" class="btn-outline">تسجيل الدخول</a>
+        <a href="subscribe.html" class="btn-primary">إنشاء حساب</a>
+      </nav>
+      <button class="mobile-toggle" id="mobileToggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="subscribe-page">
+    <div class="subscribe-card">
+      <h2>إنشاء حساب جديد</h2>
+      <p class="subtitle">اشترك الآن واحصل على كل المحتوى</p>
+      <form id="subscribeForm" onsubmit="handleSubscribe(event)">
+        <div class="form-group">
+          <label>الاسم واللقب</label>
+          <input type="text" id="subName" placeholder="مثال: أحمد بن محمد" required>
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="subEmail" placeholder="example@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="subPassword" placeholder="6 أحرف على الأقل" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="subPhone" placeholder="0555555555" required>
+        </div>
+        <button type="submit" class="btn-submit">تسجيل</button>
+      </form>
+      <div class="payment-info">
+        <h4>💳 طريقة الدفع</h4>
+        <p>الاشتراك سنوي بـ <strong>1250 دج</strong> فقط. الدفع عبر الحساب البريدي CCP.</p>
+        <p style="margin-top: 8px;">بعد التسجيل، أرسل لنا رسالة للحصول على معلومات حساب الدفع وتفعيل حسابك.</p>
+        <a href="https://wa.me/213555555555" target="_blank" class="btn-contact">أرسل لنا رسالة هنا</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast toast-' + type + ' show';
+      setTimeout(() => { toast.className = 'toast'; }, 3000);
+    }
+
+    function handleSubscribe(e) {
+      e.preventDefault();
+      const name = document.getElementById('subName').value.trim();
+      const email = document.getElementById('subEmail').value.trim();
+      const password = document.getElementById('subPassword').value;
+      const phone = document.getElementById('subPhone').value.trim();
+
+      const users = JSON.parse(localStorage.getItem('bem_users') || '[]');
+
+      if (users.find(u => u.email === email)) {
+        showToast('هذا البريد الإلكتروني مسجل بالفعل', 'error');
+        return;
+      }
+
+      const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        password,
+        phone,
+        active: false,
+        registeredAt: new Date().toISOString(),
+        device: navigator.userAgent
+      };
+
+      users.push(newUser);
+      localStorage.setItem('bem_users', JSON.stringify(users));
+
+      showToast('تم التسجيل بنجاح! في انتظار تفعيل الحساب', 'success');
+      setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+    }
+  </script>
+</body>
+</html>

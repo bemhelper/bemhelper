@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BEM Helper - رفيقك للنجاح في شهادة التعليم المتوسط</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header" id="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <img src="images/helper.png" alt="BEM Helper" class="logo-icon">
+        BEM Helper
+      </a>
+      <nav class="nav-links" id="navLinks">
+        <a href="#about">نبذة عن الموقع</a>
+        <a href="#why">لماذا الاشتراك</a>
+        <a href="login.html" class="btn-outline" id="loginBtn">تسجيل الدخول</a>
+        <a href="subscribe.html" class="btn-primary" id="subscribeBtn">إنشاء حساب</a>
+      </nav>
+      <button class="mobile-toggle" id="mobileToggle" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>BEM <span>Helper</span></h1>
+      <p class="tagline">
+        صُمِّمت هذه المنصة لتكون رفيقك للنجاح والتميز في شهادة التعليم المتوسط
+      </p>
+      <div class="hero-buttons">
+        <a href="subscribe.html" class="btn-hero btn-hero-primary">اشترك الآن</a>
+        <a href="#about" class="btn-hero btn-hero-outline">اعرف المزيد</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section about-section" id="about">
+    <div class="container">
+      <div class="section-title">
+        <h2>نبذة عن <span class="highlight">الموقع</span></h2>
+      </div>
+      <div class="about-card">
+        <div class="greeting">أهلاً، أنا أسماء 👋</div>
+        <p class="about-text">
+          متحصلة على شهادة التعليم المتوسط لسنة 2025 بمعدل <strong>18.38</strong>،
+          وفي هذا الموقع ستجد كل شيء منظم ومجرب وجاهز بدل التشتت والبحث المتعب بين عشرات الصفحات
+        </p>
+      </div>
+      <div class="about-features">
+        <div class="about-feature">
+          <div class="icon">📚</div>
+          <h4>ملخصات شاملة</h4>
+          <p>ملخصات لكل الدروس في مختلف المواد الدراسية، مرتبة ومنظمة</p>
+        </div>
+        <div class="about-feature">
+          <div class="icon">⭐</div>
+          <h4>مصادر موثوقة</h4>
+          <p>المصادر التي اعتمدت عليها في كل المواد للحصول على معدل ممتاز في الشهادة</p>
+        </div>
+        <div class="about-feature">
+          <div class="icon">💡</div>
+          <h4>نصائح دراسية</h4>
+          <p>نصائح دراسية لكل مادة مع الأخطاء التي وقعت فيها وكيفية تجنبها</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY SUBSCRIBE -->
+  <section class="section why-section" id="why">
+    <div class="container">
+      <div class="section-title">
+        <h2>لماذا <span class="highlight">الاشتراك؟</span></h2>
+        <p>ثلاثة أسباب تجعل هذه المنصة مختلفة عن أي مصدر آخر</p>
+      </div>
+      <div class="reasons-grid">
+        <div class="reason-card">
+          <div class="reason-number">1</div>
+          <h3>التنظيم بدل التشتت</h3>
+          <p>بدل أن تبحث عن ملخصات مبعثرة بين عشرات الصفحات والحسابات، كل شيء مرتب حسب المواد والمقاطع في مكان واحد</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-number">2</div>
+          <h3>تجربة حقيقية لا مجرد نصائح عامة</h3>
+          <p>لأن وقتك ثمين، عوض تضييعه في البحث عن الدروس والملخصات لساعات، بإمكانك استثماره هنا لربح الوقت لأجل المراجعة الفعلية</p>
+        </div>
+        <div class="reason-card">
+          <div class="reason-number">3</div>
+          <h3>محتوى بدون أي مشتتات أو إعلانات</h3>
+          <p>قد تكون تبحث عن منشور يحتوي على ملخص في مادة ما، فتجد نفسك جالساً لساعات في مواقع التواصل الاجتماعي. هنا ستجد فقط المحتوى الذي تحتاجه</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>جاهز للنجاح؟</h2>
+      <p>اشترك الآن واحصل على كل ما تحتاجه في مكان واحد</p>
+      <div class="cta-price">اشتراك سنوي بـ <strong>1250 دج</strong> فقط</div>
+      <a href="subscribe.html" class="btn-cta">اشترك الآن</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p>BEM Helper © 2025 — صُنع بـ <span class="heart">♥</span> لطلاب التعليم المتوسط</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Close menu on link click
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('navLinks').classList.remove('active');
+      });
+    });
+
+    // Check login state and update nav
+    checkAuthState();
+  </script>
+</body>
+</html>
