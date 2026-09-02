@@ -99,6 +99,28 @@ async function run() {
   const verifyAfter = await req('GET', '/api/verify?token=' + userToken);
   ok(verifyAfter.status === 401, 'token invalid after logout');
 
+  console.log('\n== 8. Concurrent writes (no lost update) ==');
+  const payloads = Array.from({ length: 50 }, (_, i) => ({
+    name: 'U' + i,
+    email: 'user' + i + '@test.com',
+    password: 'secret1',
+    phone: '0' + i
+  }));
+  const results = await Promise.all(payloads.map(p => req('POST', '/api/subscribe', p)));
+  const created = results.filter(r => r.status === 200).length;
+  ok(created === 50, 'all 50 concurrent subscriptions succeed (' + created + '/50)');
+  const afterConcurrent = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  ok(afterConcurrent.length === 51, 'no user lost after concurrent writes (' + afterConcurrent.length + ' total)');
+
+  console.log('\n== 9. Backup + restore ==');
+  const bf = fs.readFileSync(DATA_FILE, 'utf8');
+  fs.writeFileSync(DATA_FILE, '{corrupted!!');
+  const list = await req('GET', '/api/admin/users?token=' + adminToken);
+  ok(list.status === 200 && list.json.total === 51, 'server serves from backup after main corrupt');
+  const restored = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+  ok(restored.length === 51 && restored[0].email, 'main file restored from backup');
+  ok(fs.existsSync(path.join(__dirname, 'data', 'users.json.bak')), 'backup file exists');
+
   console.log(`\n==== RESULT: ${passed} passed, ${failed} failed ====\n`);
   process.exit(failed ? 1 : 0);
 }

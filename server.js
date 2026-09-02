@@ -10,25 +10,70 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 
 const DATA_FILE = path.join(__dirname, 'data', 'users.json');
+const DATA_BACKUP = path.join(__dirname, 'data', 'users.json.bak');
 const adminSessions = new Set();
 const userSessions = new Map(); // token -> userId
+const writeQueue = Promise.resolve(); // serializes concurrent writes
+let writeQueueTail = writeQueue; // last queued write (reassigned as writes queue up)
 
 app.use(express.json());
 app.use(express.static(__dirname));
 
 // ---------- helpers ----------
 
-function readUsers() {
+function readFileSafe(file) {
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const raw = fs.readFileSync(file, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('invalid format');
+    return parsed;
   } catch (e) {
-    return [];
+    return null;
   }
 }
 
+function readUsers() {
+  const main = readFileSafe(DATA_FILE);
+  if (main) return main;
+
+  if (fs.existsSync(DATA_BACKUP)) {
+    const backup = readFileSafe(DATA_BACKUP);
+    if (backup) {
+      console.warn('[data] MAIN CORRUPTED, restoring from backup');
+      try {
+        fs.writeFileSync(DATA_FILE, fs.readFileSync(DATA_BACKUP));
+      } catch (e) {
+        console.error('[data] failed to restore from backup:', e.message);
+      }
+      return backup;
+    }
+  }
+  console.warn('[data] no valid data found, starting empty');
+  return [];
+}
+
 function writeUsers(users) {
-  fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
-  fs.writeFileSync(DATA_FILE, JSON.stringify(users, null, 2), 'utf8');
+  if (!Array.isArray(users)) throw new Error('invalid users array');
+  const dir = path.dirname(DATA_FILE);
+  fs.mkdirSync(dir, { recursive: true });
+  const payload = JSON.stringify(users, null, 2);
+  try {
+    const tmp = DATA_FILE + '.tmp';
+    fs.writeFileSync(tmp, payload, 'utf8');
+    fs.renameSync(tmp, DATA_FILE);
+    fs.copyFileSync(DATA_FILE, DATA_BACKUP);
+    console.log('[data] saved ' + users.length + ' users');
+  } catch (e) {
+    console.error('[data] write failed:', e.message);
+    throw e;
+  }
+}
+
+// serialize writes so concurrent requests cannot overwrite each other
+function enqueueWrite(fn) {
+  const run = writeQueueTail.then(fn, fn);
+  writeQueueTail = run.catch(() => {});
+  return run;
 }
 
 function safeEqual(a, b) {
@@ -107,11 +152,6 @@ app.post('/api/subscribe', (req, res) => {
   if (typeof password !== 'string' || password.length < 6) return res.status(400).json({ success: false, message: 'كلمة المرور يجب أن تكون 6 أحرف على الأقل' });
   if (!phoneNorm) return res.status(400).json({ success: false, message: 'رقم الهاتف مطلوب' });
 
-  const users = readUsers();
-  if (users.some(u => u.email === emailNorm)) {
-    return res.status(409).json({ success: false, message: 'هذا البريد الإلكتروني مسجل بالفعل' });
-  }
-
   const salt = crypto.randomBytes(16).toString('hex');
   const user = {
     id: Date.now(),
@@ -124,9 +164,23 @@ app.post('/api/subscribe', (req, res) => {
     device: String((req.body && req.body.device) || '').slice(0, 200)
   };
 
-  users.push(user);
-  writeUsers(users);
-  res.json({ success: true, message: 'تم التسجيل بنجاح! في انتظار التفعيل' });
+  enqueueWrite(() => {
+    const users = readUsers();
+    if (users.some(u => u.email === emailNorm)) {
+      throw new Error('EMAIL_EXISTS');
+    }
+    users.push(user);
+    writeUsers(users);
+    return users;
+  }).then(() => {
+    res.json({ success: true, message: 'تم التسجيل بنجاح! في انتظار التفعيل' });
+  }).catch((e) => {
+    if (e && e.message === 'EMAIL_EXISTS') {
+      res.status(409).json({ success: false, message: 'هذا البريد الإلكتروني مسجل بالفعل' });
+    } else {
+      res.status(500).json({ success: false, message: 'حدث خطأ في حفظ البيانات، حاول لاحقاً' });
+    }
+  });
 });
 
 app.post('/api/login', (req, res) => {
@@ -179,12 +233,22 @@ app.get('/api/admin/users', (req, res) => {
 app.post('/api/admin/users/:id/toggle', (req, res) => {
   const id = Number(req.params.id);
   const activate = !!req.body.activate;
-  const users = readUsers();
-  const user = users.find(u => u.id === id);
-  if (!user) return res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
-  user.active = activate;
-  writeUsers(users);
-  res.json({ success: true, user: sanitizeUser(user) });
+  enqueueWrite(() => {
+    const users = readUsers();
+    const user = users.find(u => u.id === id);
+    if (!user) throw new Error('NOT_FOUND');
+    user.active = activate;
+    writeUsers(users);
+    return sanitizeUser(user);
+  }).then((sanitized) => {
+    res.json({ success: true, user: sanitized });
+  }).catch((e) => {
+    if (e && e.message === 'NOT_FOUND') {
+      res.status(404).json({ success: false, message: 'المستخدم غير موجود' });
+    } else {
+      res.status(500).json({ success: false, message: 'حدث خطأ في حفظ البيانات' });
+    }
+  });
 });
 
 if (require.main === module) {
