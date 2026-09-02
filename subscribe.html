@@ -49,11 +49,11 @@
         </div>
         <button type="submit" class="btn-submit">تسجيل</button>
       </form>
-      <div class="payment-info">
+      <div class="payment-info" id="paymentInfo" style="display:none;">
         <h4>💳 طريقة الدفع</h4>
         <p>الاشتراك سنوي بـ <strong>1250 دج</strong> فقط. الدفع عبر الحساب البريدي CCP.</p>
         <p style="margin-top: 8px;">بعد التسجيل، أرسل لنا رسالة للحصول على معلومات حساب الدفع وتفعيل حسابك.</p>
-        <a href="https://wa.me/213555555555" target="_blank" class="btn-contact">أرسل لنا رسالة هنا</a>
+        <a href="https://m.me/bemhelper" target="_blank" rel="noopener" class="btn-contact">أرسل لنا رسالة هنا</a>
       </div>
     </div>
   </div>
@@ -80,29 +80,24 @@
       const password = document.getElementById('subPassword').value;
       const phone = document.getElementById('subPhone').value.trim();
 
-      const users = JSON.parse(localStorage.getItem('bem_users') || '[]');
-
-      if (users.find(u => u.email === email)) {
-        showToast('هذا البريد الإلكتروني مسجل بالفعل', 'error');
-        return;
-      }
-
-      const newUser = {
-        id: Date.now(),
-        name,
-        email,
-        password,
-        phone,
-        active: false,
-        registeredAt: new Date().toISOString(),
-        device: navigator.userAgent
-      };
-
-      users.push(newUser);
-      localStorage.setItem('bem_users', JSON.stringify(users));
-
-      showToast('تم التسجيل بنجاح! في انتظار تفعيل الحساب', 'success');
-      setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+      fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, phone, device: navigator.userAgent })
+      })
+      .then(res => res.json().then(data => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok || !data.success) {
+          showToast(data.message || 'حدث خطأ في التسجيل', 'error');
+          return;
+        }
+        showToast(data.message || 'تم التسجيل بنجاح!', 'success');
+        document.getElementById('subscribeForm').reset();
+        const paymentInfo = document.getElementById('paymentInfo');
+        paymentInfo.style.display = 'block';
+        paymentInfo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch(() => showToast('تعذر الاتصال بالخادم، حاول لاحقاً', 'error'));
     }
   </script>
 </body>

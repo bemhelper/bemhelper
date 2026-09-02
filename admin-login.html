@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة التحكم - BEM Helper</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+</head>
+<body>
+
+  <div class="login-page">
+    <div class="login-card">
+      <h2>🛡️ لوحة التحكم</h2>
+      <p class="login-hint">أدخل كلمة مرور المسؤول للمتابعة</p>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="adminPassword" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-submit" id="adminLoginBtn">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = 'toast toast-' + type + ' show';
+      setTimeout(() => { toast.className = 'toast'; }, 3000);
+    }
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('adminLoginBtn');
+      const password = document.getElementById('adminPassword').value;
+      btn.disabled = true;
+      btn.textContent = 'جارٍ التحقق...';
+      try {
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'فشل تسجيل الدخول');
+        localStorage.setItem('bem_admin_token', data.token);
+        showToast('تم تسجيل الدخول كمسؤول', 'success');
+        setTimeout(() => { window.location.href = 'admin.html'; }, 600);
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.disabled = false;
+        btn.textContent = 'دخول';
+      }
+    });
+  </script>
+</body>
+</html>

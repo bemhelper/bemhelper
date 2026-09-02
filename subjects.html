@@ -52,9 +52,18 @@
       setTimeout(() => { toast.className = 'toast'; }, 3000);
     }
 
-    function logout() {
+    async function logout() {
+      const userToken = localStorage.getItem('bem_user_token');
+      const adminToken = localStorage.getItem('bem_admin_token');
+      if (userToken) {
+        try { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: userToken }) }); } catch (e) { }
+      }
+      if (adminToken) {
+        try { await fetch('/api/admin-logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: adminToken }) }); } catch (e) { }
+      }
       localStorage.removeItem('bem_current_user');
-      localStorage.removeItem('bem_admin_logged');
+      localStorage.removeItem('bem_user_token');
+      localStorage.removeItem('bem_admin_token');
       window.location.href = 'index.html';
     }
 
@@ -83,18 +92,39 @@
     }
 
     // Init
-    const user = JSON.parse(localStorage.getItem('bem_current_user') || 'null');
-    const isAdmin = localStorage.getItem('bem_admin_logged') === 'true';
+    async function init() {
+      const userToken = localStorage.getItem('bem_user_token');
+      const adminToken = localStorage.getItem('bem_admin_token');
+      let allowed = false;
+      let isAdmin = false;
 
-    if (!user && !isAdmin) {
-      window.location.href = 'login.html';
+      if (userToken) {
+        try {
+          const res = await fetch('/api/verify?token=' + encodeURIComponent(userToken));
+          allowed = res.ok;
+        } catch (e) { }
+      }
+      if (!allowed && adminToken) {
+        try {
+          const res = await fetch('/api/admin-verify?token=' + encodeURIComponent(adminToken));
+          allowed = res.ok;
+          isAdmin = res.ok;
+        } catch (e) { }
+      }
+
+      if (!allowed) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      if (isAdmin) {
+        document.getElementById('adminLink').style.display = 'block';
+      }
+
+      renderSubjects();
     }
 
-    if (isAdmin) {
-      document.getElementById('adminLink').style.display = 'block';
-    }
-
-    renderSubjects();
+    init();
   </script>
 </body>
 </html>

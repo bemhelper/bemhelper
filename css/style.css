@@ -645,6 +645,13 @@ ul { list-style: none; }
   margin-bottom: 30px;
 }
 
+.login-card .login-hint {
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-light);
+  margin: -18px 0 24px;
+}
+
 .login-card .register-link {
   text-align: center;
   margin-top: 20px;
@@ -953,6 +960,39 @@ ul { list-style: none; }
   right: -18px;
   color: var(--primary);
   font-weight: bold;
+}
+
+.pdf-list {
+  margin-top: 10px;
+}
+
+.pdf-list h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  color: var(--primary);
+}
+
+.pdf-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--text-dark);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+.pdf-item:hover {
+  box-shadow: var(--shadow);
+  border-right-color: var(--accent);
+  color: var(--primary);
 }
 
 /* ========== MESSAGES ========== */

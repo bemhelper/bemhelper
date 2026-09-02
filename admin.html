@@ -88,19 +88,29 @@
       setTimeout(() => { toast.className = 'toast'; }, 3000);
     }
 
-    function adminLogout() {
-      localStorage.removeItem('bem_admin_logged');
+    async function adminLogout() {
+      const token = localStorage.getItem('bem_admin_token');
+      if (token) {
+        try {
+          await fetch('/api/admin-logout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+          });
+        } catch (e) { }
+      }
+      localStorage.removeItem('bem_admin_token');
       window.location.href = 'index.html';
     }
 
-    function renderSubscribers() {
-      const users = JSON.parse(localStorage.getItem('bem_users') || '[]');
+    function renderSubscribers(data) {
+      const users = data.users;
       const tbody = document.getElementById('subscribersBody');
       const emptyState = document.getElementById('emptyState');
 
-      document.getElementById('totalUsers').textContent = users.length;
-      document.getElementById('activeUsers').textContent = users.filter(u => u.active).length;
-      document.getElementById('pendingUsers').textContent = users.filter(u => !u.active).length;
+      document.getElementById('totalUsers').textContent = data.total;
+      document.getElementById('activeUsers').textContent = data.active;
+      document.getElementById('pendingUsers').textContent = data.pending;
 
       if (users.length === 0) {
         emptyState.style.display = 'block';
@@ -132,26 +142,61 @@
       `).join('');
     }
 
-    function toggleUser(userId, activate) {
-      const users = JSON.parse(localStorage.getItem('bem_users') || '[]');
-      const user = users.find(u => u.id === userId);
-      if (user) {
-        user.active = activate;
-        localStorage.setItem('bem_users', JSON.stringify(users));
-        showToast(
-          activate ? `تم تفعيل حساب ${user.name}` : `تم تعطيل حساب ${user.name}`,
-          activate ? 'success' : 'error'
-        );
-        renderSubscribers();
+    function getToken() {
+      return localStorage.getItem('bem_admin_token');
+    }
+
+    async function loadSubscribers() {
+      try {
+        const res = await fetch('/api/admin/users?token=' + encodeURIComponent(getToken()));
+        if (!res.ok) throw new Error('unauthorized');
+        const data = await res.json();
+        renderSubscribers(data);
+      } catch (e) {
+        showToast('تعذر تحميل المشتركين', 'error');
+      }
+    }
+
+    async function toggleUser(userId, activate) {
+      const btn = event && event.target;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/admin/users/' + userId + '/toggle?token=' + encodeURIComponent(getToken()), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activate })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error('failed');
+        showToast(activate ? 'تم تفعيل الحساب' : 'تم تعطيل الحساب', activate ? 'success' : 'error');
+        loadSubscribers();
+      } catch (e) {
+        showToast('تعذر تحديث الحالة', 'error');
+        if (btn) btn.disabled = false;
       }
     }
 
     // Init
-    if (!localStorage.getItem('bem_admin_logged')) {
-      window.location.href = 'login.html';
-    } else {
-      renderSubscribers();
+    async function initAdmin() {
+      const token = getToken();
+      if (!token) {
+        window.location.href = 'admin-login.html';
+        return;
+      }
+      try {
+        const res = await fetch('/api/admin-verify?token=' + encodeURIComponent(token));
+        if (!res.ok) {
+          localStorage.removeItem('bem_admin_token');
+          window.location.href = 'admin-login.html';
+          return;
+        }
+        loadSubscribers();
+      } catch (e) {
+        window.location.href = 'admin-login.html';
+      }
     }
+
+    initAdmin();
   </script>
 </body>
 </html>

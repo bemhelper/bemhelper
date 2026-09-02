@@ -46,16 +46,32 @@
       document.getElementById('navLinks').classList.toggle('active');
     }
 
-    function logout() {
+    async function logout() {
+      const userToken = localStorage.getItem('bem_user_token');
+      const adminToken = localStorage.getItem('bem_admin_token');
+      if (userToken) {
+        try { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: userToken }) }); } catch (e) { }
+      }
+      if (adminToken) {
+        try { await fetch('/api/admin-logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: adminToken }) }); } catch (e) { }
+      }
       localStorage.removeItem('bem_current_user');
-      localStorage.removeItem('bem_admin_logged');
+      localStorage.removeItem('bem_user_token');
+      localStorage.removeItem('bem_admin_token');
       window.location.href = 'index.html';
     }
 
-    const isAdmin = localStorage.getItem('bem_admin_logged') === 'true';
-    if (isAdmin) {
-      document.getElementById('adminLink').style.display = 'block';
-    }
+    (async function init() {
+      const token = localStorage.getItem('bem_admin_token');
+      if (token) {
+        try {
+          const res = await fetch('/api/admin-verify?token=' + encodeURIComponent(token));
+          if (res.ok) {
+            document.getElementById('adminLink').style.display = 'block';
+          }
+        } catch (e) { }
+      }
+    })();
 
     const params = new URLSearchParams(window.location.search);
     const subjectId = params.get('id');
@@ -91,6 +107,14 @@
           content.cards.forEach(function(card) {
             div.innerHTML += '<div class="content-card"><h3>' + card.title + '</h3>' + card.body + '</div>';
           });
+        }
+
+        if (content && content.pdfs) {
+          div.innerHTML += '<div class="pdf-list">';
+          content.pdfs.forEach(function(pdf) {
+            div.innerHTML += '<a class="pdf-item" href="' + subject.pdfFolder + '/' + encodeURIComponent(pdf.file) + '" target="_blank" rel="noopener">📥 ' + pdf.title + '</a>';
+          });
+          div.innerHTML += '</div>';
         }
 
         tabContents.appendChild(div);
